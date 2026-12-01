@@ -17,17 +17,17 @@
 package uk.gov.hmrc.apigatekeeperapprovalsfrontend.controllers
 
 import javax.inject.{Inject, Singleton}
+import scala.concurrent.ExecutionContext
 import scala.concurrent.Future.successful
-import scala.concurrent.{ExecutionContext, Future}
 
 import cats.data.{EitherT, NonEmptyList}
-import cats.syntax.all.*
 
 import play.api.mvc.*
 
 import uk.gov.hmrc.apiplatform.modules.applications.core.domain.models.*
 import uk.gov.hmrc.apiplatform.modules.commands.applications.domain.models.{CommandFailure, CommandFailures}
 import uk.gov.hmrc.apiplatform.modules.common.domain.models.ApplicationId
+import uk.gov.hmrc.apiplatform.modules.common.services.EitherTHelper
 import uk.gov.hmrc.apiplatform.modules.gkauth.domain.models.{GatekeeperRole, GatekeeperRoles}
 import uk.gov.hmrc.apiplatform.modules.gkauth.services.StrideAuthorisationService
 import uk.gov.hmrc.apiplatform.modules.submissions.services.SubmissionService
@@ -52,6 +52,8 @@ class ConfirmYourDecisionController @Inject() (
     submissionReviewService: SubmissionReviewService
   )(implicit override val ec: ExecutionContext
   ) extends AbstractApplicationController(strideAuthorisationService, mcc, errorHandler) {
+
+  val ET = EitherTHelper.make[NonEmptyList[CommandFailure]]
 
   import ConfirmYourDecisionController.*
 
@@ -79,13 +81,16 @@ class ConfirmYourDecisionController @Inject() (
       val errString = failures.toList.map(error => CommandFailures.describe(error)).mkString(", ")
       InternalServerError(errString)
     }
-    Option.unless(role.isUser) {
+
+    lazy val grantPage: Result = Redirect(uk.gov.hmrc.apigatekeeperapprovalsfrontend.controllers.routes.GrantedJourneyController.grantedPage(applicationId).url)
+
+    (
       for {
+        _ <- cond(!role.isUser, pure(()), grantPage)
         _ <- fromOptionF(submissionReviewService.findReview(request.submission.id, request.submission.latestInstance.index), BadRequest("Unable to find submission review"))
         _ <- EitherT(submissionService.grant(applicationId, request.name.get)).leftMap(handleCommandFailures)
-      } yield ()
-    }.sequence_
-      .fold(identity, _ => Redirect(uk.gov.hmrc.apigatekeeperapprovalsfrontend.controllers.routes.GrantedJourneyController.grantedPage(applicationId).url))
+      } yield grantPage
+    ).fold(identity, identity)
   }
 
 }
