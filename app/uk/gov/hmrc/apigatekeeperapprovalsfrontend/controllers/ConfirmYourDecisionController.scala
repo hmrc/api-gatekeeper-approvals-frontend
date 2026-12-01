@@ -17,15 +17,18 @@
 package uk.gov.hmrc.apigatekeeperapprovalsfrontend.controllers
 
 import javax.inject.{Inject, Singleton}
-import scala.concurrent.ExecutionContext
 import scala.concurrent.Future.successful
+import scala.concurrent.{ExecutionContext, Future}
+
+import cats.data.{EitherT, NonEmptyList}
+import cats.syntax.all.*
 
 import play.api.mvc.*
 
 import uk.gov.hmrc.apiplatform.modules.applications.core.domain.models.*
 import uk.gov.hmrc.apiplatform.modules.commands.applications.domain.models.{CommandFailure, CommandFailures}
 import uk.gov.hmrc.apiplatform.modules.common.domain.models.ApplicationId
-import uk.gov.hmrc.apiplatform.modules.gkauth.domain.models.GatekeeperRoles
+import uk.gov.hmrc.apiplatform.modules.gkauth.domain.models.{GatekeeperRole, GatekeeperRoles}
 import uk.gov.hmrc.apiplatform.modules.gkauth.services.StrideAuthorisationService
 import uk.gov.hmrc.apiplatform.modules.submissions.services.SubmissionService
 
@@ -65,10 +68,24 @@ class ConfirmYourDecisionController @Inject() (
           successful(Redirect(uk.gov.hmrc.apigatekeeperapprovalsfrontend.controllers.routes.GrantedJourneyController.provideWarningsPage(applicationId)))
         case Some("grant-with-warnings") if (request.markedSubmission.isFail)  =>
           successful(Redirect(uk.gov.hmrc.apigatekeeperapprovalsfrontend.controllers.routes.GrantedJourneyController.provideEscalatedToPage(applicationId)))
-        case Some("grant")                                                     =>
-          successful(Redirect(uk.gov.hmrc.apigatekeeperapprovalsfrontend.controllers.routes.GrantedJourneyController.grantedPage(applicationId)))
+        case Some("grant")                                                     => grantAccess(applicationId, request.loggedInRequest.role)
         case _                                                                 => successful(Redirect(uk.gov.hmrc.apigatekeeperapprovalsfrontend.controllers.routes.ConfirmYourDecisionController.page(applicationId)))
       }
     }
+
+  private def grantAccess(applicationId: ApplicationId, role: GatekeeperRole)(implicit request: MarkedSubmissionApplicationRequest[AnyContent]) = {
+
+    def handleCommandFailures(failures: NonEmptyList[CommandFailure]): Result = {
+      val errString = failures.toList.map(error => CommandFailures.describe(error)).mkString(", ")
+      InternalServerError(errString)
+    }
+    Option.unless(role.isUser) {
+      for {
+        _ <- fromOptionF(submissionReviewService.findReview(request.submission.id, request.submission.latestInstance.index), BadRequest("Unable to find submission review"))
+        _ <- EitherT(submissionService.grant(applicationId, request.name.get)).leftMap(handleCommandFailures)
+      } yield ()
+    }.sequence_
+      .fold(identity, _ => Redirect(uk.gov.hmrc.apigatekeeperapprovalsfrontend.controllers.routes.GrantedJourneyController.grantedPage(applicationId).url))
+  }
 
 }
