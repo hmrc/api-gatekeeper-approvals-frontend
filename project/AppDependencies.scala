@@ -5,7 +5,7 @@ object AppDependencies {
   lazy val bootstrapPlayVersion = "10.7.0"
   val commonDomainVersion       = "1.4.0"
   val apiDomainVersion          = "1.8.0"
-  val appDomainVersion          = "1.6.0"
+  val appDomainVersion          = "1.8.0"
   val playfrontendVersion       = "13.16.0"
   lazy val mongoVersion         = "2.14.0"
 
