@@ -86,7 +86,7 @@ class ConfirmYourDecisionController @Inject() (
 
     (
       for {
-        _ <- cond(!role.isUser, pure(()), grantPage)
+        _ <- cond(role != GatekeeperRoles.USER, pure(()), grantPage)
         _ <- fromOptionF(submissionReviewService.findReview(request.submission.id, request.submission.latestInstance.index), BadRequest("Unable to find submission review"))
         _ <- EitherT(submissionService.grant(applicationId, request.name.get)).leftMap(handleCommandFailures)
       } yield grantPage
