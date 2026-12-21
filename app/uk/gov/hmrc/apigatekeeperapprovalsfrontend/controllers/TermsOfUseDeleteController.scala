@@ -54,11 +54,11 @@ class TermsOfUseDeleteController @Inject() (
 
   import TermsOfUseDeleteController.*
 
-  def page(applicationId: ApplicationId): Action[AnyContent] = loggedInThruStrideWithRoleAndApplication(GatekeeperRoles.ADVANCEDUSER)(applicationId) { implicit request =>
+  def page(applicationId: ApplicationId): Action[AnyContent] = loggedInThruStrideWithRoleAndApplication(GatekeeperRoles.SUPERUSER)(applicationId) { implicit request =>
     successful(Ok(termsOfUseDeletePage(ViewModel(applicationId, request.application.name))))
   }
 
-  def action(applicationId: ApplicationId): Action[AnyContent] = loggedInThruStrideWithRoleAndApplication(GatekeeperRoles.ADVANCEDUSER)(applicationId) { implicit request =>
+  def action(applicationId: ApplicationId): Action[AnyContent] = loggedInThruStrideWithRoleAndApplication(GatekeeperRoles.SUPERUSER)(applicationId) { implicit request =>
     def deleteSubmission() = {
       def failure(err: String) =
         errorHandler.standardErrorTemplate(
