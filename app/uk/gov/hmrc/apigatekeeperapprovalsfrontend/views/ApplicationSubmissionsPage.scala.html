@@ -54,7 +54,7 @@
         <dd class="govuk-summary-list__value">
           <p id="grantedTimestamp" class="govuk-body">@{model.grantedInstance.get.timestamp}</p>
         </dd>
-        @if(request.role.isAdvancedUser) {
+        @if(request.role.isUser) {
           <dd class="govuk-summary-list__actions">
             <p class="govuk-body govuk-!-margin-bottom-2">
               <a id="checkGrantedLink" href="@{uk.gov.hmrc.apigatekeeperapprovalsfrontend.controllers.routes.ProductionAccessController.page(model.applicationId)}" class="govuk-link govuk-link--no-visited-state">@{messages("applicationsubmissions.check")}</a>
