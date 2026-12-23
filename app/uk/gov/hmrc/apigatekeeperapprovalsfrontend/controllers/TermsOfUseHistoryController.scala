@@ -74,7 +74,7 @@ class TermsOfUseHistoryController @Inject() (
   ) extends AbstractApplicationController(strideAuthorisationService, mcc, errorHandler) with GatekeeperStrideRoleWithApplicationActions with ApplicationLogger {
   import TermsOfUseHistoryController.*
 
-  def page(applicationId: ApplicationId): Action[AnyContent] = loggedInThruStrideWithRoleAndApplication(GatekeeperRoles.ADVANCEDUSER)(applicationId) { implicit request =>
+  def page(applicationId: ApplicationId): Action[AnyContent] = loggedInThruStrideWithRoleAndApplication(GatekeeperRoles.USER)(applicationId) { implicit request =>
     val gatekeeperApplicationUrl = s"${config.applicationsPageUri}/${applicationId}"
 
     def deriveSubmissionStatusDisplayName(status: Submission.Status): String = {

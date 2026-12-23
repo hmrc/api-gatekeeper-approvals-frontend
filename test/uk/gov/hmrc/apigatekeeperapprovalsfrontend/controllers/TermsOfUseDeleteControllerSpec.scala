@@ -21,6 +21,7 @@ import scala.concurrent.ExecutionContext.Implicits.global
 import play.api.http.Status
 import play.api.test.Helpers.*
 
+import uk.gov.hmrc.apiplatform.modules.gkauth.domain.models.GatekeeperRoles
 import uk.gov.hmrc.apiplatform.modules.gkauth.services.StrideAuthorisationServiceMockModule
 
 import uk.gov.hmrc.apigatekeeperapprovalsfrontend.controllers.TermsOfUseDeleteController
@@ -124,7 +125,7 @@ class TermsOfUseDeleteControllerSpec extends AbstractControllerSpec {
 
   "confirmationPage" should {
     "return 200" in new Setup {
-      StrideAuthorisationServiceMock.Auth.succeeds( /*GatekeeperRoles.SUPERUSER*/ )
+      StrideAuthorisationServiceMock.Auth.succeedsWithRole(GatekeeperRoles.SUPERUSER)
       ApplicationActionServiceMock.Process.thenReturn(application)
       SubmissionServiceMock.FetchLatestMarkedSubmission.thenReturn(applicationId)
 

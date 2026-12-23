@@ -155,7 +155,7 @@ class TermsOfUseHistoryControllerSpec
     }
 
     "return Ok (200) for Stride users with an application and a granted submission" in new Setup {
-      StrideAuthorisationServiceMock.Auth.succeedsWithRole(GatekeeperRoles.ADVANCEDUSER)
+      StrideAuthorisationServiceMock.Auth.succeedsWithRole(GatekeeperRoles.USER)
       ApplicationActionServiceMock.Process.thenReturn(application)
       SubmissionServiceMock.FetchTermsOfUseInvitation.thenReturn(applicationId)
       SubmissionServiceMock.FetchLatestSubmission.thenReturnHasBeenGranted(applicationId)
@@ -171,7 +171,7 @@ class TermsOfUseHistoryControllerSpec
     }
 
     "return Ok (200) for Stride users with an application and a granted submission with in-house developer context" in new Setup {
-      StrideAuthorisationServiceMock.Auth.succeedsWithRole(GatekeeperRoles.ADVANCEDUSER)
+      StrideAuthorisationServiceMock.Auth.succeedsWithRole(GatekeeperRoles.USER)
       ApplicationActionServiceMock.Process.thenReturn(application)
       SubmissionServiceMock.FetchTermsOfUseInvitation.thenReturn(applicationId)
       SubmissionServiceMock.FetchLatestSubmission.thenReturnHasBeenGrantedWithInHouseDeveloper(applicationId)

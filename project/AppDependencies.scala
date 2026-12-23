@@ -2,12 +2,12 @@ import sbt.*
 
 object AppDependencies {
 
-  lazy val bootstrapPlayVersion = "10.7.0"
+  lazy val bootstrapPlayVersion = "10.10.0"
   val commonDomainVersion       = "1.4.0"
   val apiDomainVersion          = "1.8.0"
   val appDomainVersion          = "1.8.0"
-  val playfrontendVersion       = "13.16.0"
-  lazy val mongoVersion         = "2.14.0"
+  val playfrontendVersion       = "13.19.0"
+  lazy val mongoVersion         = "2.15.0"
 
   val compile = Seq(
     "uk.gov.hmrc"       %% "bootstrap-frontend-play-30"      % bootstrapPlayVersion,
