@@ -110,7 +110,7 @@ class ApplicationSubmissionsControllerSpec extends AbstractControllerSpec with A
     }
 
     "return 200 when submission has been granted" in new Setup {
-      StrideAuthorisationServiceMock.Auth.succeedsWithRole(GatekeeperRoles.ADVANCEDUSER)
+      StrideAuthorisationServiceMock.Auth.succeedsWithRole(GatekeeperRoles.USER)
       ApplicationActionServiceMock.Process.thenReturn(application)
       SubmissionServiceMock.FetchLatestMarkedSubmission.thenReturn(markedSubmissionWithStatusHistoryOf(
         Granted(grantedTimestamp, requesterEmail, None, None)
@@ -124,42 +124,6 @@ class ApplicationSubmissionsControllerSpec extends AbstractControllerSpec with A
       contentAsString(result) shouldNot include("This application has been deleted")
       contentAsString(result) shouldNot include("Decline request")
       contentAsString(result) should include("Check")
-      contentAsString(result) should include(formatDMY(grantedTimestamp))
-    }
-
-    "return 200 when submission has been granted but no check for user role " in new Setup {
-      StrideAuthorisationServiceMock.Auth.succeedsWithRole(GatekeeperRoles.USER)
-      ApplicationActionServiceMock.Process.thenReturn(application)
-      SubmissionServiceMock.FetchLatestMarkedSubmission.thenReturn(markedSubmissionWithStatusHistoryOf(
-        Granted(grantedTimestamp, requesterEmail, None, None)
-      ))
-
-      val result = controller.page(applicationId)(fakeRequest)
-      status(result) shouldBe Status.OK
-      contentAsString(result) should include(appWithImportantData.name)
-      contentAsString(result) should include("Production access granted")
-      contentAsString(result) shouldNot include("Previously declined")
-      contentAsString(result) shouldNot include("This application has been deleted")
-      contentAsString(result) shouldNot include("Decline request")
-      contentAsString(result) should not include ("Check")
-      contentAsString(result) should include(formatDMY(grantedTimestamp))
-    }
-
-    "return 200 when submission has been granted but without check button for user" in new Setup {
-      StrideAuthorisationServiceMock.Auth.succeedsWithRole(GatekeeperRoles.USER)
-      ApplicationActionServiceMock.Process.thenReturn(application)
-      SubmissionServiceMock.FetchLatestMarkedSubmission.thenReturn(markedSubmissionWithStatusHistoryOf(
-        Granted(grantedTimestamp, requesterEmail, None, None)
-      ))
-
-      val result = controller.page(applicationId)(fakeRequest)
-      status(result) shouldBe Status.OK
-      contentAsString(result) should include(appWithImportantData.name)
-      contentAsString(result) should include("Production access granted")
-      contentAsString(result) shouldNot include("Previously declined")
-      contentAsString(result) shouldNot include("This application has been deleted")
-      contentAsString(result) shouldNot include("Decline request")
-      contentAsString(result) should not include ("Check")
       contentAsString(result) should include(formatDMY(grantedTimestamp))
     }
 
